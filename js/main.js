@@ -2,7 +2,7 @@
    Puertas Abiertas Bienes Raíces — Lógica del sitio
    ---------------------------------------------------------------------
    No hace falta tocar este archivo para cargar propiedades: se editan
-   en /propiedades.js. Aquí está:
+   desde el panel /admin (se guardan en Supabase). Aquí está:
      1. Configuración y utilidades
      2. Enlaces de WhatsApp
      3. Menú (hamburguesa, header, enlace activo)
@@ -25,17 +25,15 @@
 
   var TIPOS = { casa: 'Casa', terreno: 'Terreno', departamento: 'Departamento' };
   var OPERACIONES = { venta: 'Venta', alquiler: 'Alquiler' };
-  var COTIZACION = Number(window.COTIZACION_USD) || 7500;
+  var COTIZACION = 7500;   // se reemplaza por la cotización guardada en el panel admin
 
-  // Propiedades visibles (las marcadas con publicada: false se ocultan)
-  var propiedades = (window.PROPIEDADES || []).filter(function (p) {
-    return p && p.publicada !== false;
-  });
+  // Propiedades publicadas: se cargan desde la base de datos (ver cargarDatos)
+  var propiedades = [];
 
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
-  // Evita que texto de propiedades.js se interprete como HTML
+  // Evita que texto cargado en el panel se interprete como HTML
   function esc(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -161,27 +159,64 @@
   var fMin = $('#f-min');
   var fMax = $('#f-max');
 
-  // Ciudades: se generan solas a partir de propiedades.js
-  var ciudades = [];
-  propiedades.forEach(function (p) {
-    if (p.ciudad && ciudades.indexOf(p.ciudad) === -1) ciudades.push(p.ciudad);
-  });
-  ciudades.sort(function (a, b) { return a.localeCompare(b, 'es'); });
-  $$('[data-ciudades]').forEach(function (select) {
-    ciudades.forEach(function (c) {
-      var o = document.createElement('option');
-      o.value = c;
-      o.textContent = c;
-      select.appendChild(o);
+  /* Trae las propiedades publicadas y la cotización desde Supabase
+     (API REST pública; la seguridad la dan las reglas de la base de datos). */
+  function cargarDatos() {
+    var cfg = window.SUPABASE_CONFIG || {};
+    var headers = { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey };
+    var base = cfg.url + '/rest/v1/';
+    return Promise.all([
+      fetch(base + 'propiedades?select=*&publicada=eq.true&order=created_at.desc', { headers: headers }),
+      fetch(base + 'ajustes?select=valor&clave=eq.cotizacion_usd', { headers: headers })
+    ]).then(function (res) {
+      if (!res[0].ok) throw new Error('HTTP ' + res[0].status);
+      return Promise.all([res[0].json(), res[1].ok ? res[1].json() : []]);
+    }).then(function (data) {
+      propiedades = data[0] || [];
+      if (data[1][0] && Number(data[1][0].valor)) COTIZACION = Number(data[1][0].valor);
+      prepararDatos();
     });
-  });
+  }
 
-  // Orden: destacadas primero, luego disponibles, luego el resto
-  propiedades.sort(function (a, b) {
-    var ea = (a.estado && a.estado !== 'disponible') ? 1 : 0;
-    var eb = (b.estado && b.estado !== 'disponible') ? 1 : 0;
-    return (ea - eb) || ((b.destacada ? 1 : 0) - (a.destacada ? 1 : 0));
-  });
+  function prepararDatos() {
+    // Ciudades: se generan solas a partir de las propiedades cargadas
+    var ciudades = [];
+    propiedades.forEach(function (p) {
+      if (p.ciudad && ciudades.indexOf(p.ciudad) === -1) ciudades.push(p.ciudad);
+    });
+    ciudades.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+    $$('[data-ciudades]').forEach(function (select) {
+      ciudades.forEach(function (c) {
+        var o = document.createElement('option');
+        o.value = c;
+        o.textContent = c;
+        select.appendChild(o);
+      });
+    });
+
+    // Orden: disponibles primero, destacadas arriba, luego las más nuevas
+    // (sort estable: mantiene el orden por fecha que trae la base de datos)
+    propiedades.sort(function (a, b) {
+      var ea = (a.estado && a.estado !== 'disponible') ? 1 : 0;
+      var eb = (b.estado && b.estado !== 'disponible') ? 1 : 0;
+      return (ea - eb) || ((b.destacada ? 1 : 0) - (a.destacada ? 1 : 0));
+    });
+  }
+
+  // Tarjetas "fantasma" mientras cargan los datos
+  function mostrarCargando() {
+    var s = '<div class="card card--skeleton" aria-hidden="true"><div class="card__media"></div>' +
+      '<div class="card__body"><span></span><span></span><span></span></div></div>';
+    grid.innerHTML = s + s + s;
+    count.textContent = 'Cargando propiedades…';
+  }
+
+  function mostrarError() {
+    grid.innerHTML = '<p class="empty">No pudimos cargar las propiedades en este momento. ' +
+      'Probá recargar la página o escribinos por <a href="' + esc(waLink('Hola, quisiera ver las propiedades disponibles.')) +
+      '" target="_blank" rel="noopener">WhatsApp</a> y te pasamos la lista.</p>';
+    count.textContent = '';
+  }
 
   function badgesHTML(p) {
     var html = '<span class="badge badge--' + esc(p.operacion) + '">' + esc(OPERACIONES[p.operacion] || p.operacion) + '</span>';
@@ -469,8 +504,14 @@
   /* ---------------------------------------------------------------
      INICIO
      --------------------------------------------------------------- */
-  render();
   observarReveal($$('.reveal:not(.card)'));
-  abrirDesdeHash();
-  window.addEventListener('hashchange', abrirDesdeHash);
+  mostrarCargando();
+  cargarDatos().then(function () {
+    render();
+    abrirDesdeHash();
+    window.addEventListener('hashchange', abrirDesdeHash);
+  }).catch(function (err) {
+    console.error('Error al cargar propiedades:', err);
+    mostrarError();
+  });
 })();

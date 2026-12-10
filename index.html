@@ -30,6 +30,7 @@
   <link rel="apple-touch-icon" href="img/og-image.png">
 
   <!-- ===== Tipografías (Google Fonts) ===== -->
+  <link rel="preconnect" href="https://tisfdbwknfmgtemudnna.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -179,7 +180,7 @@
     </section>
 
     <!-- =================================================================
-         PROPIEDADES (se cargan desde propiedades.js)
+         PROPIEDADES (se cargan desde la base de datos; se editan en /admin)
          ================================================================= -->
     <section class="section" id="propiedades" aria-labelledby="prop-title">
       <div class="container">
@@ -472,8 +473,8 @@
     <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></g></symbol>
   </svg>
 
-  <!-- Datos de propiedades (editar SOLO este archivo para cargar propiedades) -->
-  <script src="propiedades.js"></script>
+  <!-- Conexión con la base de datos (las propiedades se cargan desde el panel /admin) -->
+  <script src="js/config.js"></script>
   <!-- Lógica del sitio -->
   <script src="js/main.js"></script>
 </body>

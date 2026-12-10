@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de administración | Puertas Abiertas Bienes Raíces</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#16324F">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+  <!-- ============ CARGANDO ============ -->
+  <div class="boot" id="view-boot" aria-live="polite">
+    <img src="/img/logo.svg" alt="" width="56" height="56">
+    <p>Cargando panel…</p>
+  </div>
+
+  <!-- ============ LOGIN ============ -->
+  <main class="login" id="view-login" hidden>
+    <form class="login__card" id="login-form" novalidate>
+      <img src="/img/logo.svg" alt="" width="56" height="56" class="login__logo">
+      <h1>Panel de administración</h1>
+      <p class="muted">Puertas Abiertas Bienes Raíces</p>
+
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" autocomplete="username" required>
+
+      <label for="login-pass">Contraseña</label>
+      <input type="password" id="login-pass" autocomplete="current-password" required>
+
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+
+      <button type="submit" class="btn btn--primary btn--block" id="login-btn">Ingresar</button>
+      <a href="/" class="login__back">← Volver a la web</a>
+    </form>
+  </main>
+
+  <!-- ============ SIN PERMISOS ============ -->
+  <main class="login" id="view-denied" hidden>
+    <div class="login__card">
+      <img src="/img/logo.svg" alt="" width="56" height="56" class="login__logo">
+      <h1>Sin permisos</h1>
+      <p class="muted">Tu usuario (<strong id="denied-email"></strong>) no está habilitado como administrador. Pedile al responsable de la web que te dé acceso.</p>
+      <button type="button" class="btn btn--ghost btn--block" data-logout>Cerrar sesión</button>
+    </div>
+  </main>
+
+  <!-- ============ PANEL ============ -->
+  <div id="view-app" hidden>
+    <header class="topbar">
+      <div class="wrap topbar__inner">
+        <a href="/admin/" class="brand">
+          <img src="/img/logo.svg" alt="" width="34" height="34">
+          <span><strong>Puertas Abiertas</strong><small>Panel admin</small></span>
+        </a>
+        <div class="topbar__actions">
+          <a href="/" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">Ver web</a>
+          <button type="button" class="btn btn--ghost btn--sm" data-logout>Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main">
+      <div class="page-head">
+        <div>
+          <h1>Propiedades</h1>
+          <p class="muted" id="user-info"></p>
+        </div>
+        <button type="button" class="btn btn--primary" id="btn-nueva">+ Nueva propiedad</button>
+      </div>
+
+      <!-- Resumen -->
+      <section class="stats" aria-label="Resumen">
+        <div class="stat"><span class="stat__n" id="st-publicadas">–</span><span class="stat__l">Publicadas</span></div>
+        <div class="stat"><span class="stat__n" id="st-ocultas">–</span><span class="stat__l">Ocultas</span></div>
+        <div class="stat"><span class="stat__n" id="st-cerradas">–</span><span class="stat__l">Vendidas / alquiladas</span></div>
+        <!-- Solo para el rol "gestor" (Plan 1): control de cargas del mes -->
+        <div class="stat stat--billing" id="st-billing" hidden>
+          <span class="stat__n" id="st-mes">–</span>
+          <span class="stat__l" id="st-mes-l">Cargadas este mes</span>
+        </div>
+      </section>
+
+      <!-- Herramientas -->
+      <div class="toolbar">
+        <label class="sr-only" for="buscar">Buscar</label>
+        <input type="search" id="buscar" placeholder="Buscar por título, ciudad o zona…">
+        <label class="sr-only" for="filtro">Filtrar</label>
+        <select id="filtro">
+          <option value="">Todas</option>
+          <option value="publicadas">Publicadas</option>
+          <option value="ocultas">Ocultas</option>
+          <option value="disponible">Disponibles</option>
+          <option value="cerradas">Vendidas / alquiladas</option>
+          <option value="ejemplo">De ejemplo</option>
+        </select>
+      </div>
+
+      <ul class="list" id="lista" aria-live="polite"></ul>
+      <p class="list-empty" id="lista-vacia" hidden>No hay propiedades que coincidan. Tocá <strong>+ Nueva propiedad</strong> para cargar una.</p>
+
+      <!-- Ajustes -->
+      <section class="settings">
+        <h2>Ajustes</h2>
+        <form class="settings__row" id="form-cotizacion">
+          <div>
+            <label for="cotizacion">Cotización del dólar (Gs. por USD)</label>
+            <p class="hint">Se usa solo en el filtro de precio de la web, para comparar propiedades en Gs. y USD.</p>
+          </div>
+          <div class="inline">
+            <input type="text" id="cotizacion" inputmode="numeric" autocomplete="off">
+            <button type="submit" class="btn btn--ghost">Guardar</button>
+          </div>
+        </form>
+        <div class="settings__row" id="row-ejemplos" hidden>
+          <div>
+            <strong>Propiedades de ejemplo</strong>
+            <p class="hint">Antes de lanzar la web, eliminá las propiedades marcadas como EJEMPLO.</p>
+          </div>
+          <button type="button" class="btn btn--danger-ghost" id="btn-borrar-ejemplos">Eliminar ejemplos</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ EDITOR DE PROPIEDAD ============ -->
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
+    <form id="form-prop" novalidate>
+      <header class="editor__head">
+        <h2 id="editor-title">Nueva propiedad</h2>
+        <button type="button" class="icon-btn" id="editor-close" aria-label="Cerrar sin guardar">✕</button>
+      </header>
+
+      <div class="editor__body">
+        <!-- Fotos -->
+        <fieldset class="group">
+          <legend>Fotos</legend>
+          <p class="hint">La primera foto es la portada. Usá las flechas para ordenar. Se achican automáticamente antes de subir.</p>
+          <ul class="photos" id="fotos"></ul>
+          <label class="btn btn--ghost btn--block upload">
+            <input type="file" id="input-fotos" accept="image/*" multiple>
+            📷 Agregar fotos
+          </label>
+        </fieldset>
+
+        <!-- Datos principales -->
+        <fieldset class="group">
+          <legend>Datos principales</legend>
+          <label for="p-titulo">Título *</label>
+          <input type="text" id="p-titulo" name="titulo" maxlength="120" required placeholder="Ej.: Casa de 3 dormitorios en zona centro">
+
+          <div class="cols">
+            <div>
+              <label for="p-operacion">Operación</label>
+              <select id="p-operacion" name="operacion">
+                <option value="venta">Venta</option>
+                <option value="alquiler">Alquiler</option>
+              </select>
+            </div>
+            <div>
+              <label for="p-tipo">Tipo</label>
+              <select id="p-tipo" name="tipo">
+                <option value="casa">Casa</option>
+                <option value="terreno">Terreno</option>
+                <option value="departamento">Departamento</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cols">
+            <div>
+              <label for="p-ciudad">Ciudad *</label>
+              <input type="text" id="p-ciudad" name="ciudad" list="ciudades" required placeholder="Pilar">
+              <datalist id="ciudades"></datalist>
+            </div>
+            <div>
+              <label for="p-zona">Zona / barrio</label>
+              <input type="text" id="p-zona" name="zona" placeholder="Ej.: Zona centro">
+            </div>
+          </div>
+
+          <div class="cols cols--price">
+            <div>
+              <label for="p-precio">Precio <span class="hint-inline" id="precio-hint"></span></label>
+              <input type="text" id="p-precio" name="precio" inputmode="numeric" autocomplete="off" placeholder="Vacío = Consultar precio">
+            </div>
+            <div>
+              <label for="p-moneda">Moneda</label>
+              <select id="p-moneda" name="moneda">
+                <option value="Gs">Gs.</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Medidas -->
+        <fieldset class="group">
+          <legend>Medidas y ambientes</legend>
+          <div class="cols cols--4">
+            <div>
+              <label for="p-superficie">Terreno (m²)</label>
+              <input type="text" id="p-superficie" name="superficie" inputmode="numeric">
+            </div>
+            <div data-no-terreno>
+              <label for="p-construida">Construidos (m²)</label>
+              <input type="text" id="p-construida" name="construida" inputmode="numeric">
+            </div>
+            <div data-no-terreno>
+              <label for="p-habitaciones">Dormitorios</label>
+              <input type="text" id="p-habitaciones" name="habitaciones" inputmode="numeric">
+            </div>
+            <div data-no-terreno>
+              <label for="p-banos">Baños</label>
+              <input type="text" id="p-banos" name="banos" inputmode="numeric">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Descripción -->
+        <fieldset class="group">
+          <legend>Descripción</legend>
+          <label for="p-descripcion">Texto</label>
+          <textarea id="p-descripcion" name="descripcion" rows="4" placeholder="Contá lo más importante de la propiedad…"></textarea>
+          <label for="p-caracteristicas">Características <span class="hint-inline">(una por línea)</span></label>
+          <textarea id="p-caracteristicas" name="caracteristicas" rows="4" placeholder="Cochera techada&#10;Patio con parrillero&#10;Título al día"></textarea>
+        </fieldset>
+
+        <!-- Publicación -->
+        <fieldset class="group">
+          <legend>Publicación</legend>
+          <label for="p-estado">Estado</label>
+          <select id="p-estado" name="estado">
+            <option value="disponible">Disponible</option>
+            <option value="reservada">Reservada</option>
+            <option value="vendida">Vendida</option>
+            <option value="alquilada">Alquilada</option>
+          </select>
+          <label class="check"><input type="checkbox" id="p-publicada" name="publicada" checked> Publicada (visible en la web)</label>
+          <label class="check"><input type="checkbox" id="p-destacada" name="destacada"> Destacada (aparece primero)</label>
+        </fieldset>
+      </div>
+
+      <footer class="editor__foot">
+        <p class="form-error" id="editor-error" role="alert" hidden></p>
+        <p class="progress" id="editor-progress" aria-live="polite"></p>
+        <div class="editor__btns">
+          <button type="button" class="btn btn--ghost" id="editor-cancel">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="editor-save">Guardar</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/js/config.js"></script>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

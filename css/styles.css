@@ -955,3 +955,16 @@ select:focus, input[type="text"]:focus {
 
   .site-footer { padding-bottom: 40px; }
 }
+
+/* ---------- 18. Tarjetas de carga (skeleton) ---------- */
+.card--skeleton { pointer-events: none; }
+.card--skeleton .card__media,
+.card--skeleton .card__body span {
+  background: linear-gradient(90deg, #eeebe4 0%, #f7f5f0 50%, #eeebe4 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.card--skeleton .card__body span { display: block; height: 16px; border-radius: 6px; margin-bottom: 12px; }
+.card--skeleton .card__body span:nth-child(1) { width: 55%; height: 24px; }
+.card--skeleton .card__body span:nth-child(3) { width: 40%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
