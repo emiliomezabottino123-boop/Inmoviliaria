@@ -1,0 +1,5 @@
+# [completar dominio]: reemplazá https://www.tudominio.com.py por el dominio real
+User-agent: *
+Allow: /
+
+Sitemap: https://www.tudominio.com.py/sitemap.xml

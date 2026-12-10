@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#F3E3C3"/>
+<rect y="430" width="800" height="170" fill="#C9A27C"/>
+<g stroke="#B48C66" stroke-width="2"><line x1="0" y1="430" x2="-60" y2="600"/><line x1="110" y1="430" x2="50" y2="600"/><line x1="220" y1="430" x2="160" y2="600"/><line x1="330" y1="430" x2="270" y2="600"/><line x1="440" y1="430" x2="380" y2="600"/><line x1="550" y1="430" x2="490" y2="600"/><line x1="660" y1="430" x2="600" y2="600"/><line x1="770" y1="430" x2="710" y2="600"/></g>
+<rect x="470" y="110" width="220" height="180" fill="#BFE0F2" stroke="#fff" stroke-width="10"/>
+<line x1="580" y1="110" x2="580" y2="290" stroke="#fff" stroke-width="8"/>
+<rect x="120" y="330" width="280" height="90" rx="18" fill="#B5523B"/>
+<rect x="120" y="290" width="280" height="60" rx="18" fill="#B5523B" fill-opacity=".85"/>
+<rect x="130" y="420" width="14" height="22" fill="#5B4636"/><rect x="376" y="420" width="14" height="22" fill="#5B4636"/>
+<rect x="160" y="140" width="160" height="110" fill="#fff" stroke="#5B4636" stroke-width="6"/>
+<polygon points="175,235 230,175 270,215 290,195 305,235" fill="#7DB36B"/>
+<rect x="520" y="380" width="120" height="60" rx="6" fill="#8A6A4E"/>
+<circle cx="610" cy="350" r="26" fill="#3F7D4F"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="24" y="540" width="752" height="36" rx="8" fill="#000" fill-opacity=".45"/>
+<text x="400" y="564" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">EJEMPLO · Foto 2 · Reemplazar por la foto real</text>
+</g></svg>

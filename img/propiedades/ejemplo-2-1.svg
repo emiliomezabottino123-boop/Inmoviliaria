@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#F2C59B"/><stop offset="1" stop-color="#FBEBDD"/>
+</linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<circle cx="660" cy="110" r="46" fill="#FFF6D5" fill-opacity=".9"/>
+<rect y="430" width="800" height="170" fill="#7DB36B"/>
+<rect y="430" width="800" height="14" fill="#6AA05A"/>
+<rect x="114" y="360" width="12" height="60" fill="#6B4F35"/>
+<circle cx="120" cy="350" r="42" fill="#3F7D4F"/>
+<circle cx="94" cy="368" r="28" fill="#4E9160"/>
+<rect x="695.2" y="380" width="9.600000000000001" height="48" fill="#6B4F35"/>
+<circle cx="700" cy="372" r="33.6" fill="#3F7D4F"/>
+<circle cx="679.2" cy="386.4" r="22.400000000000002" fill="#4E9160"/>
+<rect x="230" y="255" width="340" height="185" fill="#DDE8E1" stroke="#00000022"/>
+<polygon points="205,265 400,145 595,265" fill="#2F6B55"/>
+<rect x="372" y="335" width="58" height="105" rx="4" fill="#7A5236"/>
+<circle cx="420" cy="390" r="4" fill="#E9C46A"/>
+<rect x="265" y="300" width="80" height="62" fill="#BFE0F2" stroke="#fff" stroke-width="6"/>
+<rect x="457" y="300" width="80" height="62" fill="#BFE0F2" stroke="#fff" stroke-width="6"/>
+<polygon points="372,440 430,440 470,600 330,600" fill="#CFC6B4"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="24" y="540" width="752" height="36" rx="8" fill="#000" fill-opacity=".45"/>
+<text x="400" y="564" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">EJEMPLO · Foto 1 · Reemplazar por la foto real</text>
+</g></svg>
